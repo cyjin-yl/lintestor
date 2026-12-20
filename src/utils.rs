@@ -284,16 +284,16 @@ pub fn generate_report_path(
         report_dir.join(&report_file_name)
     };
     // Ensure the parent directory of the report file exists
-    if let Some(parent_dir) = final_report_path.parent() {
-        if !parent_dir.exists() {
-            std::fs::create_dir_all(parent_dir).map_err(|e| {
-                anyhow::anyhow!(
-                    "Failed to create report directory {}: {}",
-                    parent_dir.display(),
-                    e
-                )
-            })?;
-        }
+    if let Some(parent_dir) = final_report_path.parent()
+        && !parent_dir.exists()
+    {
+        std::fs::create_dir_all(parent_dir).map_err(|e| {
+            anyhow::anyhow!(
+                "Failed to create report directory {}: {}",
+                parent_dir.display(),
+                e
+            )
+        })?;
     }
     Ok(final_report_path)
 }
