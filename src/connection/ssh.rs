@@ -79,53 +79,53 @@ impl SSHConnectionManager {
         let connect_timeout_secs = _executor_options.command_timeout;
 
         // 处理跳板机连接
-        if let Some(jumps) = jump_hosts {
-            if !jumps.is_empty() {
-                debug!("Creating SSH connection through {} jump hosts", jumps.len()); // 通过{}个跳板机创建SSH连接
+        if let Some(jumps) = jump_hosts
+            && !jumps.is_empty()
+        {
+            debug!("Creating SSH connection through {} jump hosts", jumps.len()); // 通过{}个跳板机创建SSH连接
 
-                // 使用系统SSH客户端建立带跳板机的连接并创建本地端口转发
-                let local_port = Self::setup_ssh_proxy_with_jumphosts(
-                    host,
-                    port,
-                    username,
-                    jumps,
-                    max_retries as usize,
-                    connect_timeout_secs,
-                )?;
+            // 使用系统SSH客户端建立带跳板机的连接并创建本地端口转发
+            let local_port = Self::setup_ssh_proxy_with_jumphosts(
+                host,
+                port,
+                username,
+                jumps,
+                max_retries as usize,
+                connect_timeout_secs,
+            )?;
 
-                // 连接到本地转发端口
-                debug!("Connecting to local forwarded port: localhost:{local_port}"); // 连接到本地转发端口: localhost:{local_port}
-                let tcp = Self::connect_with_retry(
-                    || TcpStream::connect(format!("localhost:{local_port}")),
-                    max_retries as usize,
-                    connect_timeout_secs,
-                    &format!("Unable to connect to local forwarded port localhost:{local_port}"), // 无法连接到本地转发端口 localhost:{local_port}
-                )?;
+            // 连接到本地转发端口
+            debug!("Connecting to local forwarded port: localhost:{local_port}"); // 连接到本地转发端口: localhost:{local_port}
+            let tcp = Self::connect_with_retry(
+                || TcpStream::connect(format!("localhost:{local_port}")),
+                max_retries as usize,
+                connect_timeout_secs,
+                &format!("Unable to connect to local forwarded port localhost:{local_port}"), // 无法连接到本地转发端口 localhost:{local_port}
+            )?;
 
-                // 创建SSH会话
-                let mut session = Session::new().with_context(|| "Unable to create SSH session")?; // 无法创建SSH会话
-                session.set_tcp_stream(tcp);
-                session
-                    .handshake()
-                    .with_context(|| "SSH handshake failed")?; // SSH握手失败
+            // 创建SSH会话
+            let mut session = Session::new().with_context(|| "Unable to create SSH session")?; // 无法创建SSH会话
+            session.set_tcp_stream(tcp);
+            session
+                .handshake()
+                .with_context(|| "SSH handshake failed")?; // SSH握手失败
 
-                // 身份验证
-                Self::authenticate_session(
-                    &mut session,
-                    username,
-                    password,
-                    private_key_path,
-                    public_key_path,
-                )?;
+            // 身份验证
+            Self::authenticate_session(
+                &mut session,
+                username,
+                password,
+                private_key_path,
+                public_key_path,
+            )?;
 
-                return Ok(Self {
-                    session,
-                    connected: true,
-                    maintain_session: true,
-                    env_vars: Vec::new(),
-                    executor_options: _executor_options.clone(),
-                });
-            }
+            return Ok(Self {
+                session,
+                connected: true,
+                maintain_session: true,
+                env_vars: Vec::new(),
+                executor_options: _executor_options.clone(),
+            });
         }
 
         // 没有跳板机时的普通连接方式，使用重试机制
@@ -509,11 +509,11 @@ impl ConnectionManager for SSHConnectionManager {
 
 impl Drop for SSHConnectionManager {
     fn drop(&mut self) {
-        if self.connected {
-            if let Err(e) = self.session.disconnect(None, "Connection dropped", None) {
-                // 连接被丢弃
-                error!("Failed to close SSH connection: {e}"); // 关闭SSH连接失败: {e}
-            }
+        if self.connected
+            && let Err(e) = self.session.disconnect(None, "Connection dropped", None)
+        {
+            // 连接被丢弃
+            error!("Failed to close SSH connection: {e}"); // 关闭SSH连接失败: {e}
         }
     }
 }

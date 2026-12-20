@@ -21,6 +21,7 @@ regex = "1.11.1"
 humantime-serde = "1.1.1"
 mio-serial = "5.0.6"
 test-log = "0.2.18"
+# ssh2 的 vendored OpenSSL 由 ssh2 自身 feature 拉起；直接依赖仅用于锁定版本。
 openssl = { version = "0.10.73", features = ["vendored"] }
 
 [dev-dependencies]

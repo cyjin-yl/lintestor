@@ -56,15 +56,15 @@ fn walk_directory(dir: &Path, templates: &mut Vec<PathBuf>, recursive: bool) -> 
             walk_directory(&path, templates, recursive)?;
         } else if path.is_file() {
             // 检查是否是.test.md文件
-            if let Some(ext) = path.extension() {
-                if let Some(file_stem) = path.file_stem() {
-                    let file_name = file_stem.to_string_lossy();
-                    if ext == "md"
-                        && (path.to_string_lossy().ends_with(".test.md")
-                            || file_name.ends_with(".test"))
-                    {
-                        templates.push(path.clone());
-                    }
+            if let Some(ext) = path.extension()
+                && let Some(file_stem) = path.file_stem()
+            {
+                let file_name = file_stem.to_string_lossy();
+                if ext == "md"
+                    && (path.to_string_lossy().ends_with(".test.md")
+                        || file_name.ends_with(".test"))
+                {
+                    templates.push(path.clone());
                 }
             }
         }
@@ -115,10 +115,10 @@ fn matches_filter(template: &TestTemplate, filter: &TemplateFilter) -> bool {
     }
 
     // 检查单元名称
-    if let Some(ref unit) = filter.unit {
-        if template.metadata.unit_name != *unit {
-            return false;
-        }
+    if let Some(ref unit) = filter.unit
+        && template.metadata.unit_name != *unit
+    {
+        return false;
     }
 
     // 检查标签

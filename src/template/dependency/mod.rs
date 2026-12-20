@@ -249,13 +249,13 @@ impl StepDependencyManager {
             let mut found_parent_heading = false;
             if let Some(node_data) = self.graph.get(&current_id_to_check) {
                 for dep_id in &node_data.dependencies {
-                    if let Some(dep_step) = self.nodes.get(dep_id) {
-                        if let StepType::Heading { .. } = &dep_step.step_type {
-                            parents.push(dep_id.clone());
-                            current_id_to_check = dep_id.clone();
-                            found_parent_heading = true;
-                            break;
-                        }
+                    if let Some(dep_step) = self.nodes.get(dep_id)
+                        && let StepType::Heading { .. } = &dep_step.step_type
+                    {
+                        parents.push(dep_id.clone());
+                        current_id_to_check = dep_id.clone();
+                        found_parent_heading = true;
+                        break;
                     }
                 }
             }

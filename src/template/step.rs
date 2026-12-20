@@ -85,10 +85,10 @@ impl ExecutionStep {
                 if let Some(desc) = attributes.get("description") {
                     return desc.clone();
                 }
-                if let Some(parsed_step) = &self.original_parsed_step {
-                    if let Some(desc) = &parsed_step.description {
-                        return desc.clone();
-                    }
+                if let Some(parsed_step) = &self.original_parsed_step
+                    && let Some(desc) = &parsed_step.description
+                {
+                    return desc.clone();
                 }
                 // 如果都没有，返回一个默认值或基于命令的摘要
                 if let StepType::CodeBlock { command, .. } = &self.step_type {
@@ -106,10 +106,10 @@ impl ExecutionStep {
                 }
             }
             StepType::OutputPlaceholder => {
-                if let Some(parsed_step) = &self.original_parsed_step {
-                    if let Some(desc) = &parsed_step.description {
-                        return desc.clone();
-                    }
+                if let Some(parsed_step) = &self.original_parsed_step
+                    && let Some(desc) = &parsed_step.description
+                {
+                    return desc.clone();
                 }
                 format!("Output Placeholder for ({})", self.local_id)
             }
