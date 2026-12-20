@@ -82,6 +82,10 @@ pub fn get_result_id(template_id: &str, local_step_id: &str) -> String {
     format!("{template_id}::{step_id}")
 }
 
+// 这四个报告相关类型（Report / PackageMetadata / TestResult / TempFile）当前
+// 没有构造点，仅保留类型定义与文档；用 allow(dead_code) 避免 CI 的
+// -D warnings 把 dead_code 升级成硬错误。
+#[allow(dead_code)]
 /// Represents a complete test report for a unit on a specific distribution.
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Report {
@@ -102,6 +106,8 @@ pub struct Report {
     pub all_tests_passed: bool,
 }
 
+// 同上：仅保留类型定义，无构造点。
+#[allow(dead_code)]
 /// Represents unit specific extra metadata information to be used in test reports
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct PackageMetadata {
@@ -126,6 +132,8 @@ impl Default for PackageMetadata {
     }
 }
 
+// 同上：仅保留类型定义，无构造点。
+#[allow(dead_code)]
 /// Represents the result of an individual test.
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct TestResult {
@@ -137,6 +145,8 @@ pub struct TestResult {
     pub passed: bool,
 }
 
+// 同上：deprecated 类型，仅保留定义，无构造点。
+#[allow(dead_code)]
 /// A utility struct for managing temporary files. (deprecated)
 ///
 /// This struct ensures that the file is deleted when it goes out of scope.
